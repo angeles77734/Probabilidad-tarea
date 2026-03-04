@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyecto Estadística.</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#c688d6,#cc9dd2);
+    padding:20px;
+}
+.container{
+    background:white;
+    max-width:1200px;
+    margin:auto;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+textarea{width:100%;height:100px;}
+input,button,select{padding:6px;margin-top:6px;}
+button{background:#c94edf;color:white;border:none;border-radius:5px;cursor:pointer;}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:6px;
+    text-align:center;
+}
+th{background:#5c1e53;color:white;}
+.section{margin-top:30px;}
+.definitionBox{
+    margin-top:20px;
+    background:#f3e6f7;
+    padding:15px;
+    border-radius:8px;
+}
+.tree{
+    font-family:monospace;
+    text-align:left;
+    white-space:pre;
+}
+canvas{background:white;margin-top:10px;}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>Proyecto Estadística Completo</h2>
+
+<h3>Ingreso Manual (mínimo 20 datos)</h3>
+<textarea id="dataInput"></textarea><br>
+<button onclick="validateData()">Calcular</button>
+
+<h3>Generar Datos Aleatorios</h3>
+Cantidad: <input type="number" id="randomCount" value="20" min="20">
+Mín: <input type="number" id="minValue" value="0">
+Máx: <input type="number" id="maxValue" value="100">
+<button onclick="generateRandomData()">Generar</button>
+
+<div class="definitionBox">
+<h3>Conceptos y Resultados</h3>
+<p><b>Universo:</b> Conjunto total de elementos posibles.</p>
+<p><b>Población:</b> Conjunto completo bajo estudio.</p>
+<p><b>Muestra:</b> Subconjunto seleccionado.</p>
+<p><b>Censo:</b> Estudio de toda la población.</p>
+<p><b>Muestreo:</b> Selección parcial de la población.</p>
+<hr>
+<p><b>Total de datos:</b> <span id="sampleSize">—</span></p>
+<p><b>Mínimo:</b> <span id="minResult">—</span></p>
+<p><b>Máximo:</b> <span id="maxResult">—</span></p>
+<p><b>Rango:</b> <span id="rangeResult">—</span></p>
+</div>
+
+<div id="frequencyTable" class="section"></div>
+
+<div class="section"><h3>Histograma</h3><canvas id="histogramChart"></canvas></div>
+<div class="section"><h3>Polígono</h3><canvas id="polygonChart"></canvas></div>
+<div class="section"><h3>Ojiva</h3><canvas id="ojivaChart"></canvas></div>
+<div class="section"><h3>Pareto</h3><canvas id="paretoChart"></canvas></div>
+
+<!-- ================= CONJUNTOS ================= -->
+<div class="section">
+<h3>Operaciones con Conjuntos (A y B)</h3>
+Conjunto A: <input type="text" id="setA">
+Conjunto B: <input type="text" id="setB">
+<button onclick="calculateSets()">Calcular</button>
+<button onclick="generateRandomSets()">Aleatorio</button>
+
+<table>
+<tr>
+<th>A ∪ B</th>
+<th>A ∩ B</th>
+<th>A − B</th>
+<th>B − A</th>
+</tr>
+<tr>
+<td id="unionSet">—</td>
+<td id="intersectionSet">—</td>
+<td id="differenceAB">—</td>
+<td id="differenceBA">—</td>
+</tr>
+</table>
+</div>
+
+<!-- ================= EXPERIMENTO ================= -->
+<div class="section">
+<h3>Experimento – Espacio Muestral – Evento</h3>
+<select id="condition">
+<option value=">=">X ≥ k</option>
+<option value="<=">X ≤ k</option>
+<option value=">">X > k</option>
+<option value="<">X < k</option>
+<option value="==">X = k</option>
+</select>
+Valor k: <input type="number" id="kValue" value="0">
+<button onclick="calculateProbability()">Calcular</button>
+
+<table>
+<tr>
+<th>Espacio Muestral</th>
+<th>Evento (E)</th>
+<th>P(E)</th>
+</tr>
+<tr>
+<td id="sampleSpace">—</td>
+<td id="eventSet">—</td>
+<td id="probabilityValue">—</td>
+</tr>
+</table>
+</div>
+
+<!-- ================= REGLA MULTIPLICATIVA ================= -->
+<div class="section">
+<h3>Regla Multiplicativa + Diagrama de Árbol</h3>
+<table>
+<tr>
+<th>P(E)</th>
+<th>P(E')</th>
+<th>P(E)·P(E')</th>
+<th>Diagrama de Árbol</th>
+</tr>
+<tr>
+<td id="pE">—</td>
+<td id="pNotE">—</td>
+<td id="multiplication">—</td>
+<td class="tree" id="treeDiagram">—</td>
+</tr>
+</table>
+</div>
+
+<!-- ================= COMBINATORIA ================= -->
+<div class="section">
+<h3>Factorial, Permutaciones y Combinaciones</h3>
+n: <input type="number" id="nValue" value="5">
+r: <input type="number" id="rValue" value="3">
+<button onclick="calculateCombinatoria()">Calcular</button>
+<button onclick="randomCombinatoria()">Aleatorio</button>
+
+<table>
+<tr>
+<th>n!</th>
+<th>P(n,r)</th>
+<th>C(n,r)</th>
+</tr>
+<tr>
+<td id="factorialResult">—</td>
+<td id="permutationResult">—</td>
+<td id="combinationResult">—</td>
+</tr>
+</table>
+</div>
+
+</div>
+
+<script>
+let charts=[];
+
+/* ================= DATOS Y GRÁFICAS ================= */
+function destroyCharts(){charts.forEach(c=>c.destroy());charts=[];}
+
+function getData(){
+return dataInput.value.split(/[\n,]+/)
+.map(x=>Number(x)).filter(x=>!isNaN(x));
+}
+
+function validateData(){
+let data=getData();
+if(data.length<20){alert("Ingrese mínimo 20 datos.");return;}
+destroyCharts();
+calculateStatistics(data);
+}
+
+function generateRandomData(){
+let count=parseInt(randomCount.value);
+let min=parseFloat(minValue.value);
+let max=parseFloat(maxValue.value);
+if(count<20||min>=max){alert("Verifique valores.");return;}
+let data=[];
+for(let i=0;i<count;i++){
+data.push(Number((Math.random()*(max-min)+min).toFixed(2)));
+}
+dataInput.value=data.join(", ");
+destroyCharts();
+calculateStatistics(data);
+}
+
+function calculateStatistics(data){
+sampleSize.innerText=data.length;
+minResult.innerText=Math.min(...data);
+maxResult.innerText=Math.max(...data);
+rangeResult.innerText=(Math.max(...data)-Math.min(...data)).toFixed(2);
+generateFrequencyTable(data);
+}
+
+function generateFrequencyTable(data){
+let n=data.length,freq={};
+data.forEach(x=>freq[x]=(freq[x]||0)+1);
+let values=Object.keys(freq).map(Number).sort((a,b)=>a-b);
+let cumulative=0,labels=[],fiData=[],FiData=[];
+values.forEach(v=>{
+let fi=freq[v]; cumulative+=fi;
+labels.push(v); fiData.push(fi); FiData.push(cumulative);
+});
+createHistogram(labels,fiData);
+createPolygon(labels,fiData);
+createOjiva(labels,FiData);
+createPareto(labels,fiData);
+}
+
+function createHistogram(l,d){
+charts.push(new Chart(histogramChart,{type:'bar',
+data:{labels:l,datasets:[{data:d}]}}));
+}
+function createPolygon(l,d){
+charts.push(new Chart(polygonChart,{type:'line',
+data:{labels:l,datasets:[{data:d,fill:false}]}}));
+}
+function createOjiva(l,d){
+charts.push(new Chart(ojivaChart,{type:'line',
+data:{labels:l,datasets:[{data:d,fill:false}]}}));
+}
+function createPareto(l,d){
+let combined=l.map((x,i)=>({l:x,v:d[i]})).sort((a,b)=>b.v-a.v);
+charts.push(new Chart(paretoChart,{type:'bar',
+data:{labels:combined.map(x=>x.l),
+datasets:[{data:combined.map(x=>x.v)}]}}));
+}
+
+/* ================= CONJUNTOS ================= */
+function parseSet(input){
+return [...new Set(input.split(",").map(x=>Number(x.trim())).filter(x=>!isNaN(x)))];
+}
+function calculateSets(){
+let A=parseSet(setA.value);
+let B=parseSet(setB.value);
+unionSet.innerText="{"+[...new Set([...A,...B])]+"}";
+intersectionSet.innerText="{"+A.filter(x=>B.includes(x))+"}";
+differenceAB.innerText="{"+A.filter(x=>!B.includes(x))+"}";
+differenceBA.innerText="{"+B.filter(x=>!A.includes(x))+"}";
+}
+function generateRandomSets(){
+function rand(){let s=new Set();while(s.size<5)s.add(Math.floor(Math.random()*20));return [...s];}
+let A=rand(),B=rand();
+setA.value=A.join(","); setB.value=B.join(",");
+calculateSets();
+}
+
+/* ================= PROBABILIDAD ================= */
+function calculateProbability(){
+let values=getData(); if(values.length===0){alert("Ingrese datos.");return;}
+let cond=condition.value,k=parseFloat(kValue.value);
+let event=values.filter(x=>
+(cond==">="&&x>=k)||(cond=="<="&&x<=k)||(cond==">"&&x>k)||(cond=="<"&&x<k)||(cond=="=="&&x==k)
+);
+let p=event.length/values.length,pNot=1-p;
+sampleSpace.innerText="{"+[...new Set(values)].join(",")+"}";
+eventSet.innerText="{"+event.join(",")+"}";
+probabilityValue.innerText=p.toFixed(4);
+pE.innerText=p.toFixed(4);
+pNotE.innerText=pNot.toFixed(4);
+multiplication.innerText=(p*pNot).toFixed(4);
+treeDiagram.innerText=`Inicio
+├─ E (${event.length}) P=${p.toFixed(4)}
+└─ E' (${values.length-event.length}) P=${pNot.toFixed(4)}`;
+}
+
+/* ================= COMBINATORIA ================= */
+function factorial(n){if(n<=1)return 1;let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
+function calculateCombinatoria(){
+let n=parseInt(nValue.value),r=parseInt(rValue.value);
+if(r>n){alert("r no puede ser mayor que n");return;}
+let fact=factorial(n);
+factorialResult.innerText=fact;
+permutationResult.innerText=fact/factorial(n-r);
+combinationResult.innerText=fact/(factorial(r)*factorial(n-r));
+}
+function randomCombinatoria(){
+let n=Math.floor(Math.random()*10)+5;
+let r=Math.floor(Math.random()*n)+1;
+nValue.value=n; rValue.value=r;
+calculateCombinatoria();
+}
+</script>
+</body>
+</html>
